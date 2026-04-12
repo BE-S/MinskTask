@@ -19,23 +19,32 @@ class Task extends Model
         "urgency"
     ];
 
-    public static function order()
+    public static function order($query, string $order)
     {
-        return match ($order ?? Order::NEWER->value) {
-            Order::NEWER->value => self::latest(),
-            Order::OLDEST->value => self::oldest()
+        return match ($order) {
+            Order::OLDEST->value => $query->oldest(),
+            default => $query->latest()
         };
     }
 
-    public static function getList($order, $filters)
+    public static function getList($query, string $order, array $filters)
     {
-        $tasks = self::order($order);
+        $tasks = self::order($query, $order);
 
         foreach ($filters as $key => $value) {
-            $tasks->whereIn($key, $value);
+            $tasks = $query->whereIn($key, $value);
         }
 
-        return $tasks->paginate(15)->withQueryString();
+        return $tasks;
+    }
+
+    public static function getListWithSearchAndPaginate(string $order, array $filters, int $elementsInPage = 15, string $search = "")
+    {
+        $tasks = strlen($search) ? self::search($search) : self::query();
+
+        $tasks = self::getList($tasks, $order, $filters);
+
+        return $tasks->paginate($elementsInPage)->withQueryString();
     }
 
     /**
