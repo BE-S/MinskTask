@@ -83,9 +83,4 @@ class TaskController extends Controller
             return $this->error($exception->getMessage());
         }
     }
-
-    public function search(Request $request)
-    {
-        return Task::search($request->get("search"))->get();
-    }
 }
