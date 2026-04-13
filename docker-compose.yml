@@ -9,7 +9,8 @@ services:
         ports:
           - 8080:80
         depends_on:
-          - app
+          app:
+            condition: service_healthy
         container_name: nginx
 
     app:
@@ -21,6 +22,11 @@ services:
         depends_on:
             - db
         container_name: app
+        healthcheck:
+          test: [ "CMD-SHELL", "php-fpm -t || exit 1" ]
+          interval: 5s
+          timeout: 3s
+          retries: 5
 
     db:
         image: mysql
